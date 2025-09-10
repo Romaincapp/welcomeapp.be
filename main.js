@@ -1,5 +1,205 @@
 // Attendre que le DOM soit chargé
 document.addEventListener('DOMContentLoaded', function() {
+    
+    // ========================================
+    // NAVIGATION INTELLIGENTE (HIDE/SHOW)
+    // ========================================
+    
+    let lastScrollTop = 0;
+    const nav = document.querySelector('.nav');
+    
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Cacher la nav quand on scroll vers le bas, la montrer quand on remonte
+        if (scrollTop > lastScrollTop && scrollTop > 100) {
+            nav.style.transform = 'translateY(-100%)';
+        } else {
+            nav.style.transform = 'translateY(0)';
+        }
+        
+        lastScrollTop = scrollTop;
+    });
+
+    // ========================================
+    // ANIMATIONS D'ENTRÉE AU SCROLL
+    // ========================================
+    
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observer tous les éléments avec la classe fade-in
+    document.querySelectorAll('.fade-in').forEach(el => {
+        observer.observe(el);
+    });
+
+    // ========================================
+    // EFFETS HOVER SUBTILS SUR LES BOUTONS
+    // ========================================
+    
+    document.querySelectorAll('.cta-primary, .nav-cta').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+            btn.style.transform = 'translateY(-1px)';
+        });
+        
+        btn.addEventListener('mouseleave', () => {
+            btn.style.transform = 'translateY(0)';
+        });
+    });
+
+    // ========================================
+    // OPTIMISATION PERFORMANCE VIDEO
+    // ========================================
+    
+    const demoVideo = document.querySelector('.demo-video');
+    
+    if (demoVideo) {
+        // Réduire la qualité sur mobile pour les performances
+        if (window.innerWidth < 768) {
+            demoVideo.style.filter = 'blur(0.5px)'; // Léger flou pour masquer la baisse de qualité
+        }
+        
+        // Pause la vidéo si elle n'est pas visible (économie de batterie)
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    demoVideo.play();
+                } else {
+                    demoVideo.pause();
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        videoObserver.observe(demoVideo);
+    }
+
+    // ========================================
+    // GESTION DES ERREURS VIDEO
+    // ========================================
+    
+    if (demoVideo) {
+        demoVideo.addEventListener('error', () => {
+            console.log('Erreur lors du chargement de la vidéo');
+            // Optionnel : remplacer par une image statique en cas d'erreur
+            // demoVideo.style.display = 'none';
+        });
+    }
+
+    // ========================================
+    // SMOOTH SCROLL POUR LES LIENS INTERNES
+    // ========================================
+    
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // ========================================
+    // PRÉCHARGEMENT INTELLIGENT
+    // ========================================
+    
+    // Précharger les ressources importantes quand l'utilisateur survole les CTAs
+    document.querySelectorAll('.cta-primary, .nav-cta').forEach(cta => {
+        cta.addEventListener('mouseenter', () => {
+            // Précharger la page de destination
+            const link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.href = cta.href;
+            document.head.appendChild(link);
+        });
+    });
+
+    // ========================================
+    // ANALYTICS - TRACKING DES INTERACTIONS
+    // ========================================
+    
+    // Tracker les clics sur les CTAs (adaptez selon votre solution analytics)
+    document.querySelectorAll('.cta-primary').forEach(cta => {
+        cta.addEventListener('click', () => {
+            // Google Analytics 4 exemple
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'cta_click', {
+                    'event_category': 'engagement',
+                    'event_label': 'hero_cta_primary'
+                });
+            }
+            
+            // Facebook Pixel exemple
+            if (typeof fbq !== 'undefined') {
+                fbq('track', 'Lead');
+            }
+            
+            console.log('CTA Principal cliqué - Hero Section');
+        });
+    });
+
+    // Tracker le scroll engagement
+    let scrollTracked = false;
+    window.addEventListener('scroll', () => {
+        if (!scrollTracked && window.scrollY > window.innerHeight * 0.5) {
+            scrollTracked = true;
+            
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'scroll_engagement', {
+                    'event_category': 'engagement',
+                    'event_label': 'hero_50_percent'
+                });
+            }
+            
+            console.log('Utilisateur engagé - 50% de scroll');
+        }
+    });
+
+    // ========================================
+    // OPTIMISATIONS MOBILE
+    // ========================================
+    
+    // Désactiver les animations sur les appareils à faible performance
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) {
+        document.querySelectorAll('.floating-badge').forEach(badge => {
+            badge.style.animation = 'none';
+        });
+    }
+
+    // Optimiser la fréquence de scroll sur mobile
+    let ticking = false;
+    
+    function updateOnScroll() {
+        // Logique de scroll optimisée
+        ticking = false;
+    }
+    
+    function requestTick() {
+        if (!ticking) {
+            requestAnimationFrame(updateOnScroll);
+            ticking = true;
+        }
+    }
+    
+    // Remplacer certains event listeners scroll par cette version optimisée si nécessaire
+    
+    console.log('🚀 WelcomeBook Header loaded successfully');
+});// Attendre que le DOM soit chargé
+document.addEventListener('DOMContentLoaded', function() {
 
     // ===============================
     // GESTION DU CAROUSEL PRINCIPAL
